@@ -14,4 +14,4 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: node --check web/static/app.js
       - run: python -m PyInstaller --noconfirm --distpath release ChillquariumWeb.spec
-      - run: python tools/check_package.py
+      - run: python -X utf8 tools/check_package.py
