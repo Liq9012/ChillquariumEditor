@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="editor-token" content="__EDITOR_TOKEN__">
+  <title>CHILLQUARIUM 存档修改器</title>
+  <link rel="icon" href="img/clownfish.png">
+  <link rel="preload" as="image" href="img/greatwave.webp">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-art" aria-hidden="true"></div>
+  <div class="bg-veil" aria-hidden="true"></div>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Chillquarium <span>存档修改器</span></h1>
+      </div>
+      <div class="status-wrap">
+        <span id="gamePill" class="pill pill-idle">读取中…</span>
+      </div>
+    </header>
+
+    <div class="tabbar">
+      <nav class="tabs" id="tabs" aria-label="功能页">
+        <button class="tab active" data-tab="overview">总览</button>
+        <button class="tab" data-tab="fish">鱼类</button>
+        <button class="tab" data-tab="collection">图鉴</button>
+        <button class="tab" data-tab="tank">鱼缸</button>
+        <button class="tab" data-tab="archive">存档</button>
+      </nav>
+      <div class="top-actions">
+        <button id="reloadBtn" class="ghost">重新读取</button>
+        <button id="applyBtn" class="ghost">保存</button>
+        <button id="launchBtn" class="ghost accent">启动游戏</button>
+      </div>
+    </div>
+
+    <!-- ============================ 总览 ============================ -->
+    <section class="page active" id="page-overview">
+      <section class="metrics" id="metrics">
+        <div class="metric card">
+          <span class="metric-label">MONEY / 当前金钱</span>
+          <span class="metric-value money" id="mMoney">—</span>
+          <span class="metric-note" id="mMoneyFull">—</span>
+        </div>
+        <div class="metric card">
+          <span class="metric-label">INCOME / 每秒被动</span>
+          <span class="metric-value" id="mPassive">—</span>
+        </div>
+        <div class="metric card">
+          <span class="metric-label">FISH / 鱼的数量</span>
+          <span class="metric-value" id="mFish">—</span>
+        </div>
+        <div class="metric card">
+          <span class="metric-label">CODEX / 图鉴收集</span>
+          <span class="metric-value" id="mCodex">—</span>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="card form-card">
+          <div class="card-head">
+            <h2>数值写入</h2>
+            <p>修改后点顶部「保存」，写入前会自动备份存档。</p>
+          </div>
+
+          <div class="field">
+            <label for="fMoney">金钱</label>
+            <div class="field-control">
+              <input id="fMoney" class="money-input" type="text" inputmode="decimal"
+                     spellcheck="false" autocomplete="off">
+              <button class="mini" data-max="money">拉满</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fPassive">每秒被动收入</label>
+            <div class="field-control">
+              <input id="fPassive" type="text" inputmode="decimal" spellcheck="false" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fPacks">已开鱼苗包</label>
+            <div class="field-control">
+              <input id="fPacks" type="text" inputmode="numeric" spellcheck="false" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="rule"><span>保底计数</span><button class="mini mini-wide" id="allMercy">全部拉满 → 20000</button></div>
+
+          <div class="mercy-list">
+            <div class="field compact">
+              <label for="fMercy">普通保底</label>
+              <div class="field-control">
+                <input id="fMercy" type="text" inputmode="numeric" spellcheck="false" autocomplete="off">
+                <button class="mini" data-mercy="fMercy">拉满</button>
+              </div>
+            </div>
+            <div class="field compact">
+              <label for="fMythic">神话保底</label>
+              <div class="field-control">
+                <input id="fMythic" type="text" inputmode="numeric" spellcheck="false" autocomplete="off">
+                <button class="mini" data-mercy="fMythic">拉满</button>
+              </div>
+            </div>
+            <div class="field compact">
+              <label for="fPainted">彩色神话保底</label>
+              <div class="field-control">
+                <input id="fPainted" type="text" inputmode="numeric" spellcheck="false" autocomplete="off">
+                <button class="mini" data-mercy="fPainted">拉满</button>
+              </div>
+            </div>
+            <div class="field compact">
+              <label for="fRainbow">彩虹保底</label>
+              <div class="field-control">
+                <input id="fRainbow" type="text" inputmode="numeric" spellcheck="false" autocomplete="off">
+                <button class="mini" data-mercy="fRainbow">拉满</button>
+              </div>
+            </div>
+          </div>
+          <p class="hint">四项保底都拉到 20000 后，下一包必出对应稀有度；这是社区验证过的用法。</p>
+        </div>
+
+        <aside class="card side-card">
+          <div class="card-head">
+            <h2>存档概况</h2>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat"><span>鱼缸</span><b id="sTanks">—</b></div>
+            <div class="stat"><span>鱼</span><b id="sFish">—</b></div>
+            <div class="stat"><span>已养成物种</span><b id="sSpecies">—</b></div>
+            <div class="stat"><span>备份份数</span><b id="sBackups">—</b></div>
+          </div>
+
+          <div class="tank-head">鱼缸一览</div>
+          <ul class="tanks" id="tanks"></ul>
+
+        </aside>
+      </section>
+    </section>
+
+    <!-- ============================ 鱼类 ============================ -->
+    <section class="page" id="page-fish">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">COLLECTION / 02</span>
+          <h2>鱼类</h2>
+        </div>
+        <span id="fishCount" class="page-meta">—</span>
+      </div>
+
+      <div class="card panel">
+        <div class="filter-bar">
+          <label class="filter">
+            <span>鱼缸</span>
+            <select id="fTank"><option value=""></option></select>
+          </label>
+          <label class="filter">
+            <span>鱼苗包</span>
+            <select id="fPack"><option value=""></option></select>
+          </label>
+          <label class="filter">
+            <span>稀有度</span>
+            <select id="fRarity"><option value=""></option></select>
+          </label>
+          <label class="filter">
+            <span>颜色</span>
+            <select id="fColor"><option value=""></option></select>
+          </label>
+          <label class="filter">
+            <span>阶段</span>
+            <select id="fStage">
+              <option value=""></option>
+              <option value="adult">成年</option>
+              <option value="baby">未成年</option>
+            </select>
+          </label>
+          <label class="filter search">
+            <span>搜索</span>
+            <input id="fSearch" type="search" placeholder="" autocomplete="off">
+          </label>
+          <button id="fishReset" class="ghost">重置筛选</button>
+          <button id="addFishBtn" class="primary">＋ 添加鱼</button>
+        </div>
+
+        <div class="table-wrap fish-wrap">
+          <table class="table" id="fishTable">
+            <thead>
+              <tr>
+                <th data-sort="tank">鱼缸</th>
+                <th data-sort="zh">鱼种</th>
+                <th data-sort="pack">鱼苗包</th>
+                <th data-sort="rarity">稀有度</th>
+                <th data-sort="color">颜色</th>
+                <th data-sort="level">等级</th>
+                <th data-sort="xp">经验</th>
+                <th data-sort="stage">状态</th>
+              </tr>
+            </thead>
+            <tbody id="fishBody"></tbody>
+          </table>
+        </div>
+
+        <div class="bulkbar">
+          <label class="check"><input type="checkbox" id="fishSelectAll"> 全选筛选结果</label>
+          <span id="fishSelInfo" class="page-meta">共 0 条 · 已选 0 条</span>
+          <div class="bulk-actions">
+            <button class="ghost" data-fish-act="adult">一键成年</button>
+            <button class="ghost" data-fish-act="color">一键调色</button>
+            <button class="ghost" data-fish-act="lock">一键上锁/解锁</button>
+            <button class="ghost" data-fish-act="batch">批量编辑</button>
+            <button class="ghost" data-fish-act="move">移动</button>
+            <button class="ghost danger-text" data-fish-act="delete">删除</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 鱼缸 ============================ -->
+    <section class="page" id="page-tank">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">TANKS / 04</span>
+          <h2>鱼缸</h2>
+        </div>
+        <button id="tankExpandAll" class="ghost">所有鱼缸容量 +50</button>
+      </div>
+
+      <div class="split">
+        <div class="card panel tank-list-panel">
+          <div class="card-head"><h2>鱼缸列表</h2></div>
+          <ul class="tank-picker" id="tankPicker"></ul>
+        </div>
+
+        <div class="card form-card">
+          <div class="card-head">
+            <h2 id="tankTitle">鱼缸设置</h2>
+            <p>底砂与灯光都从游戏里的样式里选；灯光强度范围 0 – 2，选「彩虹」时灯光循环变色。</p>
+          </div>
+
+          <div class="field two">
+            <label for="tNickname">昵称</label>
+            <input id="tNickname" type="text" autocomplete="off">
+          </div>
+          <div class="field two">
+            <label for="tCap">容量</label>
+            <div class="field-control">
+              <input id="tCap" type="text" inputmode="decimal" spellcheck="false">
+              <button id="tCapToCount" class="mini">设为当前鱼数</button>
+            </div>
+          </div>
+          <div class="field two">
+            <label for="tPebbles">底砂</label>
+            <select id="tPebbles"></select>
+          </div>
+          <div class="field two">
+            <label for="tWater">水体类型</label>
+            <select id="tWater">
+              <option value="0">淡水</option>
+              <option value="1">海水</option>
+            </select>
+          </div>
+          <div class="field two">
+            <label for="tLampColor">灯光颜色</label>
+            <select id="tLampColor"></select>
+          </div>
+          <div class="field two">
+            <label for="tLampEnergy">灯光强度</label>
+            <input id="tLampEnergy" type="text" inputmode="decimal" spellcheck="false">
+          </div>
+          <div class="form-actions">
+            <button id="tankApply" class="primary">应用鱼缸设置</button>
+            <button id="tankReset" class="ghost">恢复当前值</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 图鉴 ============================ -->
+    <section class="page" id="page-collection">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">CODEX / 03</span>
+          <h2>图鉴</h2>
+        </div>
+        <span id="codexStatus" class="page-meta">—</span>
+      </div>
+
+      <div class="card panel">
+        <div class="filter-bar">
+          <label class="filter">
+            <span>鱼苗包</span>
+            <select id="cPack"><option value=""></option></select>
+          </label>
+          <label class="filter">
+            <span>稀有度</span>
+            <select id="cRarity"><option value=""></option></select>
+          </label>
+          <div class="filter ms" id="cColorWrap">
+            <span>色彩</span>
+            <button type="button" class="ms-toggle ghost" id="cColorToggle">全部色彩</button>
+            <div class="ms-menu" id="cColorMenu" hidden></div>
+          </div>
+          <button id="codexReset" class="ghost">重置筛选</button>
+          <label class="filter search narrow">
+            <span>搜索</span>
+            <input id="cSearch" type="search" placeholder="" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="table-wrap codex-wrap">
+          <table class="table" id="codexTable">
+            <thead>
+              <tr>
+                <th data-sort="zh">中文名</th>
+                <th data-sort="en">英文名</th>
+                <th data-sort="pack">鱼苗包</th>
+                <th data-sort="rarity">稀有度</th>
+                <th data-sort="score">图鉴形态</th>
+              </tr>
+            </thead>
+            <tbody id="codexBody"></tbody>
+          </table>
+        </div>
+
+        <div class="bulkbar">
+          <label class="check"><input type="checkbox" id="codexSelectAll"> 全选筛选结果</label>
+          <span id="codexSelInfo" class="page-meta">共 0 条 · 已选 0 条</span>
+          <div class="bulk-actions">
+            <button class="ghost" id="codexVariant">设置选中变体</button>
+            <button class="ghost" id="codexUnlock">解锁选中</button>
+            <button class="ghost" id="codexUnlockAll">一键解锁全部</button>
+            <button class="ghost danger-text" id="codexClear">设为未养成</button>
+            <button class="ghost danger-text" id="codexRemove">设为未收录</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 存档 ============================ -->
+    <section class="page" id="page-archive">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">ARCHIVE / 05</span>
+          <h2>存档与备份</h2>
+        </div>
+        <div class="bulk-actions">
+          <span id="artInfo" class="page-meta" aria-live="polite"></span>
+          <button class="ghost" id="artPath">设置游戏目录</button>
+        </div>
+      </div>
+
+      <div class="card panel archive-card">
+        <div class="field archive-dir">
+          <label for="aSaveDir">存档目录</label>
+          <div class="field-control">
+            <input id="aSaveDir" type="text" spellcheck="false" autocomplete="off">
+            <button id="saveDirApply" class="mini">应用路径</button>
+          </div>
+        </div>
+
+        <div class="archive-actions">
+          <span id="archiveMeta" class="page-meta">—</span>
+          <div class="bulk-actions">
+            <button id="openSaveDir" class="ghost">打开存档文件夹</button>
+            <button id="openBackupDir" class="ghost">打开备份文件夹</button>
+            <button id="backupNow" class="primary">立即备份</button>
+          </div>
+        </div>
+
+        <div class="table-wrap backup-wrap">
+          <table class="table" id="backupTable">
+            <thead>
+              <tr><th>备份名称</th><th>时间</th><th>文件数</th><th>大小</th></tr>
+            </thead>
+            <tbody id="backupBody"></tbody>
+          </table>
+        </div>
+        <div class="bulkbar archive-bulk">
+          <span id="backupSelInfo" class="page-meta">未选择备份</span>
+          <div class="bulk-actions">
+            <button id="restoreBackup" class="ghost">还原选中备份</button>
+            <button id="deleteBackup" class="ghost danger-text">删除选中备份</button>
+            <button id="refreshBackups" class="ghost">刷新列表</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="toolbar">
+      <span id="statusText" class="status-text">保存前请先完全退出 Chillquarium.exe。修改只写入 V7 纯文本存档，不碰游戏本体；若数值超出合理范围，后端会拒绝并回滚。</span>
+    </footer>
+  </main>
+
+  <div id="modalRoot" class="modal-root" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

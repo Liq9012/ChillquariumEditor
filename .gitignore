@@ -1,0 +1,34 @@
+# 本地配置与游戏数据
+config.json
+backups/
+Backup/
+*.save
+*.vdf
+*.pck
+*.ctex
+*.bin
+*.tmp
+*.zip
+*.log
+.env*
+交接摘要.md
+旧版/
+tools/_dump/
+assets/*
+!assets/app.ico
+web/static/img/*
+!web/static/img/clownfish.png
+!web/static/img/greatwave.webp
+
+# 构建产物与开发环境
+build*/
+dist*/
+release/
+*.exe
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
